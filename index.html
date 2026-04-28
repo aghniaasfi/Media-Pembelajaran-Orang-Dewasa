@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruang Belajar - Platform Eksekutif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: '#0A192F',
+                        'navy-light': '#112240',
+                        'navy-lighter': '#233554',
+                        accent: '#E6F1FF',
+                        gold: '#D4AF37'
+                    },
+                    fontFamily: {
+                        sans: ['Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Base styles enforcing requirements */
+        body {
+            font-style: normal !important; /* No italics */
+            color: #0A192F; /* No gray text */
+            background-color: #F8FAFC;
+        }
+        * {
+            font-style: normal !important;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #0A192F; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #112240; }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #D4AF37;
+            color: #0A192F;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transform: translateX(150%);
+            transition: transform 0.3s ease-in-out;
+            z-index: 50;
+        }
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        /* Stepper visual connection */
+        .stepper-line {
+            position: absolute;
+            left: 24px;
+            top: 50px;
+            bottom: -10px;
+            width: 2px;
+            background-color: #E6F1FF;
+            z-index: 0;
+        }
+        
+        /* Modal Backdrop */
+        .modal-backdrop {
+            background-color: rgba(10, 25, 47, 0.8);
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">Notifikasi</div>
+
+    <!-- WELCOME SCREEN -->
+    <div id="welcome-screen" class="flex-1 flex flex-col items-center justify-center bg-navy text-white min-h-screen fade-in">
+        <div class="text-center max-w-2xl px-4">
+            <div class="mb-8 border-4 border-white p-8 rounded-lg bg-navy-light shadow-2xl">
+                <h1 class="text-5xl font-bold mb-4 tracking-wide text-white">RUANG BELAJAR</h1>
+                <div class="h-1 w-32 bg-gold mx-auto mb-6"></div>
+                <p class="text-xl mb-8 text-white font-medium">Platform Peningkatan Kapasitas Eksekutif Dan Profesional</p>
+                <button onclick="startApp()" class="bg-white text-navy font-bold py-4 px-12 rounded shadow-lg hover:bg-accent transition transform hover:scale-105 text-lg">
+                    MEMULAI
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="main-screen" class="hidden flex-col min-h-screen">
+        <!-- Top Decoration (Straight, Professional) -->
+        <div class="w-full h-6 bg-navy"></div>
+        <div class="w-full h-1 bg-gold mb-6"></div>
+
+        <div class="container mx-auto px-4 md:px-8 pb-12 flex-1 max-w-5xl">
+            
+            <!-- Header & Greeting Section -->
+            <div class="mb-10 fade-in">
+                <div class="inline-flex items-center gap-3 border-b-4 border-navy pb-2">
+                    <span class="text-3xl font-bold text-navy">Halo</span>
+                    <select id="user-title" class="text-3xl font-bold text-navy bg-transparent border-none appearance-none cursor-pointer focus:outline-none">
+                        <option value="Bapak">Bapak</option>
+                        <option value="Ibu">Ibu</option>
+                    </select>
+                    <span id="user-name" contenteditable="true" class="text-3xl font-bold text-navy focus:outline-none focus:bg-accent px-2 py-1 rounded min-w-[100px] border border-transparent hover:border-navy-light transition">Pengguna</span>
+                    <button onclick="document.getElementById('user-name').focus()" class="focus:outline-none ml-2" title="Edit Nama">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-navy" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Attractive Feature: Fokus Sejenak & Quote -->
+            <div class="bg-navy text-white rounded-xl p-6 mb-8 shadow-lg flex flex-col md:flex-row justify-between items-center gap-6 fade-in">
+                <div class="flex-1">
+                    <h3 class="text-xl font-bold mb-2 text-gold">Kutipan Profesional Hari Ini</h3>
+                    <p class="text-lg font-medium text-white">"Satu-Satunya Cara Untuk Melakukan Pekerjaan Hebat Adalah Dengan Mencintai Apa Yang Anda Lakukan."</p>
+                </div>
+                <div class="bg-navy-light p-4 rounded-lg border border-navy-lighter flex items-center gap-4">
+                    <div>
+                        <h4 class="font-bold text-white text-lg">Mode Fokus</h4>
+                        <p class="text-sm text-accent">Tingkatkan Produktivitas Anda</p>
+                    </div>
+                    <button onclick="toggleTimer()" id="timer-btn" class="bg-gold text-navy font-bold py-2 px-6 rounded hover:bg-yellow-500 transition">
+                        Mulai 25:00
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 fade-in">
+                <!-- Progress & XP -->
+                <div class="bg-white border-2 border-navy rounded-xl p-6 shadow-md">
+                    <h2 class="text-2xl font-bold text-navy mb-4">Kemajuan Kelulusan</h2>
+                    <div class="w-full bg-accent rounded-full h-6 mb-2 border border-navy-light">
+                        <div id="progress-bar" class="bg-navy h-5 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                    </div>
+                    <div class="flex justify-between items-center mt-4">
+                        <span id="progress-text" class="text-xl font-bold text-navy">0% Selesai</span>
+                        <div class="text-right">
+                            <span class="block text-sm font-bold text-navy uppercase">Total Pengalaman</span>
+                            <span id="xp-text" class="text-3xl font-bold text-gold">0 XP</span>
+                        </div>
+                    </div>
+                    <button id="cert-btn" onclick="showCertificate()" class="mt-6 w-full bg-navy-light text-white font-bold py-3 px-4 rounded opacity-50 cursor-not-allowed transition" disabled>
+                        Lihat Sertifikat Kelulusan
+                    </button>
+                </div>
+
+                <!-- Daily Missions -->
+                <div class="bg-white border-2 border-navy rounded-xl p-6 shadow-md">
+                    <h2 class="text-2xl font-bold text-navy mb-4 border-b-2 border-accent pb-2">Panel Misi Harian</h2>
+                    <ul id="mission-list" class="space-y-3">
+                        <!-- Missions injected via JS -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Learning Style Identifier -->
+            <div class="bg-white border-2 border-navy rounded-xl p-6 shadow-md mb-12 fade-in">
+                <h2 class="text-2xl font-bold text-navy mb-2">Identifikasi Gaya Belajar</h2>
+                <p class="mb-6 font-medium text-navy-light">Pilih Metode Yang Paling Nyaman Bagi Anda Untuk Menyesuaikan Rekomendasi Modul.</p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="learning-styles">
+                    <button onclick="selectStyle(this)" class="style-btn border-2 border-navy rounded-lg p-4 font-bold text-navy hover:bg-accent transition text-center focus:outline-none">Visual</button>
+                    <button onclick="selectStyle(this)" class="style-btn border-2 border-navy rounded-lg p-4 font-bold text-navy hover:bg-accent transition text-center focus:outline-none">Auditori</button>
+                    <button onclick="selectStyle(this)" class="style-btn border-2 border-navy rounded-lg p-4 font-bold text-navy hover:bg-accent transition text-center focus:outline-none">Kinestetik</button>
+                    <button onclick="selectStyle(this)" class="style-btn border-2 border-navy rounded-lg p-4 font-bold text-navy hover:bg-accent transition text-center focus:outline-none">Membaca</button>
+                </div>
+            </div>
+
+            <!-- Modules Section -->
+            <h2 class="text-3xl font-bold text-navy mb-6 border-l-8 border-gold pl-4 fade-in">Materi Modul Pembelajaran</h2>
+            <div id="modules-container" class="space-y-6 mb-12">
+                <!-- Modules injected via JS -->
+            </div>
+
+            <!-- Bookmark Section -->
+            <div class="bg-navy rounded-xl p-8 shadow-md mb-12 fade-in text-white">
+                <h2 class="text-2xl font-bold mb-4 flex items-center gap-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                    </svg>
+                    Penyimpanan Bookmark Materi
+                </h2>
+                <div class="bg-navy-light border border-navy-lighter rounded p-4">
+                    <ul class="space-y-2 font-medium" id="bookmark-list">
+                        <li class="flex items-center gap-2">
+                            <span class="w-2 h-2 bg-gold rounded-full"></span> Modul Andragogi - Konsep Dasar Telah Disimpan.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Logout Button -->
+            <div class="text-center mt-16 mb-8">
+                <button onclick="logoutApp()" class="border-2 border-navy text-navy font-bold py-3 px-8 rounded hover:bg-navy hover:text-white transition uppercase tracking-wide">
+                    Keluar Aplikasi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Certificate Modal -->
+    <div id="cert-modal" class="fixed inset-0 modal-backdrop hidden items-center justify-center z-50 p-4 fade-in">
+        <div class="bg-white border-8 border-navy rounded-xl p-8 max-w-2xl w-full text-center relative shadow-2xl">
+            <button onclick="closeCertificate()" class="absolute top-4 right-4 text-navy font-bold text-xl hover:text-red-600 focus:outline-none">&times;</button>
+            <h1 class="text-4xl font-bold text-navy mb-2 uppercase tracking-widest">Sertifikat Kelulusan</h1>
+            <div class="h-1 w-full bg-gold mb-6"></div>
+            <p class="text-xl font-medium text-navy mb-4">Diberikan Dengan Bangga Kepada:</p>
+            <h2 id="cert-name" class="text-3xl font-bold text-navy underline mb-6">Nama Pengguna</h2>
+            <p class="text-lg font-medium text-navy mb-8">Telah Berhasil Menyelesaikan Seluruh Modul Pelatihan Eksekutif Di Ruang Belajar.</p>
+            <div class="flex justify-between items-end mt-8 border-t-2 border-accent pt-4">
+                <div class="text-left text-navy font-bold">
+                    <p>Total XP: <span id="cert-xp" class="text-gold">1400</span></p>
+                    <p>Predikat: Memuaskan</p>
+                </div>
+                <div class="text-right text-navy font-bold">
+                    <p>Instruktur</p>
+                    <div class="h-10"></div>
+                    <p class="border-t border-navy pt-1">Sistem Ruang Belajar</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- STATE MANAGEMENT ---
+        let state = {
+            xp: 0,
+            progress: 0,
+            maxProgress: 4, // 4 modules
+            modulesCompleted: 0,
+            missions: [
+                { id: 1, text: "Perbarui Nama Profil Anda", xp: 20, done: false },
+                { id: 2, text: "Selesaikan 1 Materi Modul", xp: 50, done: false },
+                { id: 3, text: "Gunakan Mode Fokus 1 Kali", xp: 30, done: false }
+            ],
+            modules: [
+                {
+                    id: 1,
+                    title: "Andragogi",
+                    iconPath: "M12 14l9-5-9-5-9 5 9 5z M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z",
+                    currentStep: 1,
+                    completed: false,
+                    intro: "<b>Konsep Dasar Andragogi (Pembelajaran Orang Dewasa)</b><br><br>Andragogi, istilah yang dipopulerkan oleh Malcolm Knowles, merujuk pada seni dan ilmu membantu orang dewasa belajar. Berbeda dengan pedagogi (pembelajaran anak-anak), andragogi didasarkan pada asumsi bahwa orang dewasa memiliki konsep diri yang matang dan kemauan belajar yang didorong oleh kebutuhan kehidupan nyata. <br><br>Asumsi utama Knowles meliputi: <br>1. <b>Kebutuhan untuk Mengetahui:</b> Orang dewasa perlu tahu alasan mengapa mereka harus mempelajari sesuatu.<br>2. <b>Konsep Diri:</b> Mereka ingin bertanggung jawab atas keputusan pendidikan mereka sendiri.<br>3. <b>Peran Pengalaman:</b> Pengalaman hidup menjadi sumber daya pembelajaran terkaya.<br>4. <b>Kesiapan Belajar:</b> Kesiapan muncul saat mereka menghadapi masalah dunia nyata.<br>5. <b>Orientasi Belajar:</b> Pembelajaran berpusat pada masalah, bukan pada konten subjek.",
+                    quiz: {
+                        q: "Siapa Tokoh Yang Dikenal Sebagai Bapak Andragogi?",
+                        options: ["Jean Piaget", "Malcolm Knowles", "B.F. Skinner"],
+                        answer: 1 // index of Malcolm Knowles
+                    },
+                    case: {
+                        q: "Situasi: Anda Memimpin Diskusi Namun Kelompok Kelas Sangat Pasif. Apa Tindakan Terbaik?",
+                        options: ["Memberi Ceramah Lebih Panjang", "Meminta Peserta Membagikan Pengalaman Riil Mereka", "Memberikan Tes Dadakan"],
+                        answer: 1
+                    },
+                    checklists: [
+                        "Observasi Dinamika Kelas Hari Ini",
+                        "Petakan Pengalaman Rekan Kerja",
+                        "Terapkan Metode Partisipatif"
+                    ]
+                },
+                {
+                    id: 2,
+                    title: "Manajemen Waktu",
+                    iconPath: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
+                    currentStep: 1,
+                    completed: false,
+                    intro: "<b>Filosofi Manajemen Waktu Profesional</b><br><br>Bagi seorang eksekutif, waktu adalah komoditas yang paling berharga. Manajemen waktu bukan sekadar mengisi kalender, melainkan tentang pengelolaan energi dan prioritas. Kita sering terjebak dalam 'Tyranny of the Urgent'—di mana hal-hal mendesak namun tidak penting mengambil alih fokus kita dari tujuan jangka panjang yang strategis.<br><br>Teknik kunci yang dibahas meliputi:<br>1. <b>Matriks Eisenhower:</b> Memilah tugas menjadi empat kuadran (Mendesak-Penting, Tidak Mendesak-Penting, Mendesak-Tidak Penting, Tidak Mendesak-Tidak Penting).<br>2. <b>Prinsip Pareto (80/20):</b> Mengidentifikasi 20% aktivitas yang menghasilkan 80% hasil.<br>3. <b>Deep Work:</b> Kemampuan untuk fokus tanpa gangguan pada tugas yang menantang secara kognitif.<br>4. <b>Time Blocking:</b> Mengalokasikan blok waktu khusus untuk jenis pekerjaan tertentu guna mengurangi kelelahan akibat perpindahan konteks.",
+                    quiz: {
+                        q: "Alat Apa Yang Digunakan Untuk Membedakan Tugas Penting Dan Mendesak?",
+                        options: ["Matriks BCG", "Matriks Eisenhower", "Matriks Ansoff"],
+                        answer: 1
+                    },
+                    case: {
+                        q: "Situasi: Doni Memiliki Terlalu Banyak Tugas Dan Rapat. Apa Strategi Terbaik Untuknya?",
+                        options: ["Mengerjakan Semua Secara Bersamaan", "Menjadwalkan Blok Waktu Spesifik (Time Blocking) Di Kalender", "Mengabaikan Email Seluruhnya"],
+                        answer: 1
+                    },
+                    checklists: [
+                        "Lakukan Audit Waktu Harian",
+                        "Blok Kalender Untuk Fokus Mingguan",
+                        "Disiplin Dalam Menjalankan Jadwal"
+                    ]
+                },
+                {
+                    id: 3,
+                    title: "Komunikasi Profesional",
+                    iconPath: "M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z",
+                    currentStep: 1,
+                    completed: false,
+                    intro: "<b>Seni Komunikasi Asertif dan Strategis</b><br><br>Dalam lingkungan korporat, efektivitas kepemimpinan sangat bergantung pada kemampuan berkomunikasi secara jelas, lugas, namun tetap menghargai lawan bicara. Komunikasi profesional melibatkan pendengaran aktif, kecerdasan emosional, dan penyampaian pesan yang berorientasi pada solusi.<br><br>Kerangka kerja komunikasi yang esensial:<br>1. <b>Model SBI (Situation, Behavior, Impact):</b> Memberikan umpan balik yang terukur dan objektif tanpa menyerang karakter individu.<br>2. <b>Active Listening:</b> Memberikan perhatian penuh, memvalidasi perasaan, dan mengajukan pertanyaan klarifikasi.<br>3. <b>Persuasi Strategis:</b> Membangun narasi yang selaras dengan kepentingan pemangku kepentingan.<br>4. <b>Navigasi Konflik:</b> Menghadapi perbedaan pendapat dengan kepala dingin dan mencari 'Win-Win Solution' melalui negosiasi yang jujur.",
+                    quiz: {
+                        q: "Apakah Kepanjangan Dari Model Umpan Balik Objektif SBI?",
+                        options: ["Situation, Behavior, Impact", "Start, Build, Improve", "Strength, Base, Interest"],
+                        answer: 0
+                    },
+                    case: {
+                        q: "Situasi: Ide Anda Dipotong Oleh Rekan Saat Rapat. Apa Respons Paling Asertif?",
+                        options: ["Diam Saja Dan Menerima", "Meninggalkan Ruangan", "Secara Tegas Mengatakan 'Bolehkah Saya Menyelesaikan Poin Saya Terlebih Dahulu?'"],
+                        answer: 2
+                    },
+                    checklists: [
+                        "Berlatih Menggunakan Kalimat I-Message",
+                        "Jaga Kontak Mata Secara Profesional",
+                        "Kendalikan Emosi Saat Jeda Pembicaraan"
+                    ]
+                },
+                {
+                    id: 4,
+                    title: "Adaptasi Teknologi",
+                    iconPath: "M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
+                    currentStep: 1,
+                    completed: false,
+                    intro: "<b>Navigasi Transformasi Digital untuk Eksekutif</b><br><br>Dunia bisnis terus berubah dengan munculnya kecerdasan buatan (AI), analisis data besar, dan sistem ERP yang kompleks. Bagi banyak profesional senior, fenomena 'Technophobia' atau resistensi terhadap perubahan adalah hambatan utama. Adaptasi teknologi bukan berarti Anda harus menjadi ahli koding, melainkan memahami bagaimana teknologi dapat mengoptimalkan proses bisnis.<br><br>Strategi adaptasi yang efektif:<br>1. <b>Mindset Pembelajar:</b> Menghapus rasa takut salah dan mulai melihat teknologi sebagai alat bantu, bukan ancaman.<br>2. <b>Konsep Sandbox:</b> Belajar di lingkungan aman yang tidak mengganggu data operasional nyata (UAT).<br>3. <b>Iterasi Kecil:</b> Mengadopsi teknologi secara bertahap mulai dari fitur yang paling mendesak.<br>4. <b>Keamanan Digital:</b> Memahami dasar-dasar privasi data dan keamanan informasi di era cloud.",
+                    quiz: {
+                        q: "Apa Istilah Untuk Ketakutan Irasional Terhadap Teknologi Baru?",
+                        options: ["Arachnophobia", "Technophobia", "Claustrophobia"],
+                        answer: 1
+                    },
+                    case: {
+                        q: "Situasi: Pak Yanto Kesulitan Memakai Sistem ERP Baru. Bagaimana Pendekatan Anda?",
+                        options: ["Memaksa Penggunaan Secara Langsung", "Membiarkan Menggunakan Sistem Lama", "Memberikan Lingkungan 'Sandbox' Untuk Berlatih Tanpa Takut Salah"],
+                        answer: 2
+                    },
+                    checklists: [
+                        "Kenali Hambatan Psikologis Tim",
+                        "Sediakan Lingkungan Uji Coba (Sandbox)",
+                        "Dampingi Secara Intensif Pada Awal Penggunaan"
+                    ]
+                }
+            ]
+        };
+
+        // --- CORE FUNCTIONS ---
+
+        function startApp() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('main-screen').classList.remove('hidden');
+            document.getElementById('main-screen').classList.add('flex');
+            renderMissions();
+            renderModules();
+            
+            // Setup listener for name edit mission
+            document.getElementById('user-name').addEventListener('input', function() {
+                checkMission(1);
+            });
+        }
+
+        function logoutApp() {
+            // Reset state logically
+            location.reload();
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function addXP(amount) {
+            state.xp += amount;
+            document.getElementById('xp-text').innerText = `${state.xp} XP`;
+            showToast(`+${amount} XP Diperoleh!`);
+        }
+
+        function updateProgress() {
+            let pct = Math.round((state.modulesCompleted / state.maxProgress) * 100);
+            state.progress = pct;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('progress-text').innerText = `${pct}% Selesai`;
+
+            if (pct === 100) {
+                const btn = document.getElementById('cert-btn');
+                btn.classList.remove('opacity-50', 'cursor-not-allowed', 'bg-navy-light');
+                btn.classList.add('bg-gold', 'text-navy', 'hover:bg-yellow-500');
+                btn.disabled = false;
+                showToast("Selamat! Sertifikat Anda Telah Tersedia.");
+            }
+        }
+
+        // --- MISSIONS ---
+        function renderMissions() {
+            const list = document.getElementById('mission-list');
+            list.innerHTML = '';
+            state.missions.forEach(m => {
+                list.innerHTML += `
+                    <li class="flex items-center gap-3 bg-accent p-3 rounded border border-navy-light cursor-pointer transition ${m.done ? 'opacity-50 line-through' : 'hover:bg-blue-100'}" onclick="manualMissionCheck(${m.id})">
+                        <div class="w-6 h-6 rounded-full border-2 ${m.done ? 'bg-navy border-navy' : 'border-navy'} flex items-center justify-center">
+                            ${m.done ? '<svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+                        </div>
+                        <span class="font-bold text-navy flex-1">${m.text}</span>
+                        <span class="font-bold text-gold">${m.xp} XP</span>
+                    </li>
+                `;
+            });
+        }
+
+        function checkMission(id) {
+            let m = state.missions.find(x => x.id === id);
+            if (m && !m.done) {
+                m.done = true;
+                addXP(m.xp);
+                renderMissions();
+            }
+        }
+
+        function manualMissionCheck(id) {
+            // For demo, clicking mission items triggers them if not programmatic
+            if(id === 1) return; // Name edit is automatic
+            checkMission(id);
+        }
+
+        // --- STYLE IDENTIFIER ---
+        function selectStyle(btn) {
+            document.querySelectorAll('.style-btn').forEach(b => {
+                b.classList.remove('bg-navy', 'text-white');
+                b.classList.add('text-navy');
+            });
+            btn.classList.add('bg-navy', 'text-white');
+            btn.classList.remove('text-navy');
+            showToast(`Gaya Belajar ${btn.innerText} Dipilih.`);
+        }
+
+        // --- FOCUS TIMER ---
+        let timerInterval;
+        let timerRunning = false;
+        let timeLeft = 25 * 60;
+        function toggleTimer() {
+            const btn = document.getElementById('timer-btn');
+            if(timerRunning) {
+                clearInterval(timerInterval);
+                btn.innerText = "Mulai 25:00";
+                timeLeft = 25 * 60;
+                timerRunning = false;
+            } else {
+                checkMission(3); // Timer mission
+                timerRunning = true;
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    let m = Math.floor(timeLeft / 60);
+                    let s = timeLeft % 60;
+                    btn.innerText = `Fokus ${m}:${s.toString().padStart(2, '0')}`;
+                    if(timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        timerRunning = false;
+                        btn.innerText = "Selesai!";
+                        showToast("Sesi Fokus Selesai!");
+                    }
+                }, 1000);
+            }
+        }
+
+        // --- MODULE RENDERING & LOGIC ---
+        function renderModules() {
+            const container = document.getElementById('modules-container');
+            container.innerHTML = '';
+            
+            state.modules.forEach((mod, index) => {
+                const modHTML = `
+                    <div class="bg-white border-2 border-navy rounded-xl shadow-md overflow-hidden relative">
+                        <!-- Module Header -->
+                        <div class="bg-navy p-4 flex items-center gap-4 cursor-pointer" onclick="toggleModule(${mod.id})">
+                            <div class="bg-white p-2 rounded-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-navy" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${mod.iconPath}" />
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-white flex-1">Modul ${mod.id}: ${mod.title}</h3>
+                            <span class="text-gold font-bold bg-navy-light px-3 py-1 rounded border border-gold">${mod.completed ? 'Selesai' : `Tahap ${mod.currentStep}/4`}</span>
+                        </div>
+                        
+                        <!-- Module Content Area -->
+                        <div id="mod-content-${mod.id}" class="p-6 relative ${index === 0 ? 'block' : 'hidden'}">
+                            <div class="stepper-line"></div>
+                            
+                            <!-- Step 1: Materi & Kuis -->
+                            <div class="relative z-10 flex gap-6 mb-8 bg-white">
+                                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold border-2 ${mod.currentStep >= 1 ? 'bg-navy border-navy text-white' : 'bg-white border-navy text-navy'}">1</div>
+                                <div class="flex-1">
+                                    <h4 class="text-lg font-bold text-navy border-b-2 border-accent pb-1 inline-block mb-2">Pengantar & Kuis (+50 XP)</h4>
+                                    <div class="font-medium text-navy-light mb-4 text-justify leading-relaxed">${mod.intro}</div>
+                                    
+                                    <div class="bg-accent p-4 rounded border border-navy-light">
+                                        <p class="font-bold text-navy mb-3">Kuis: ${mod.quiz.q}</p>
+                                        <div class="space-y-2">
+                                            ${mod.quiz.options.map((opt, i) => `
+                                                <label class="flex items-center gap-2 cursor-pointer font-medium text-navy">
+                                                    <input type="radio" name="q-${mod.id}" value="${i}" ${mod.currentStep > 1 ? 'disabled' : ''} class="w-4 h-4 cursor-pointer text-navy">
+                                                    ${opt}
+                                                </label>
+                                            `).join('')}
+                                        </div>
+                                        ${mod.currentStep === 1 ? `<button onclick="submitQuiz(${mod.id})" class="mt-4 bg-navy text-white font-bold py-2 px-6 rounded hover:bg-navy-light transition">Jawab Kuis</button>` : `<span class="mt-4 inline-block font-bold text-green-700 bg-green-100 px-3 py-1 rounded">Diselesaikan</span>`}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Step 2: Simulasi Kasus -->
+                            <div class="relative z-10 flex gap-6 mb-8 bg-white ${mod.currentStep < 2 ? 'opacity-40 pointer-events-none' : ''}">
+                                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold border-2 ${mod.currentStep >= 2 ? 'bg-navy border-navy text-white' : 'bg-white border-navy text-navy'}">2</div>
+                                <div class="flex-1">
+                                    <h4 class="text-lg font-bold text-navy border-b-2 border-accent pb-1 inline-block mb-2">Simulasi Kasus & Feedback (+100 XP)</h4>
+                                    <div class="bg-accent p-4 rounded border border-navy-light mt-2">
+                                        <p class="font-bold text-navy mb-3">${mod.case.q}</p>
+                                        <div class="space-y-2">
+                                            ${mod.case.options.map((opt, i) => `
+                                                <button onclick="submitCase(${mod.id}, ${i})" ${mod.currentStep > 2 ? 'disabled' : ''} class="w-full text-left bg-white border border-navy p-3 rounded font-medium text-navy hover:bg-blue-50 transition cursor-pointer">
+                                                    ${opt}
+                                                </button>
+                                            `).join('')}
+                                        </div>
+                                        ${mod.currentStep > 2 ? `<span class="mt-4 inline-block font-bold text-green-700 bg-green-100 px-3 py-1 rounded">Kasus Diselesaikan</span>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Step 3: Checklist -->
+                            <div class="relative z-10 flex gap-6 mb-8 bg-white ${mod.currentStep < 3 ? 'opacity-40 pointer-events-none' : ''}">
+                                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold border-2 ${mod.currentStep >= 3 ? 'bg-navy border-navy text-white' : 'bg-white border-navy text-navy'}">3</div>
+                                <div class="flex-1">
+                                    <h4 class="text-lg font-bold text-navy border-b-2 border-accent pb-1 inline-block mb-2">Checklist Peningkatan Keahlian</h4>
+                                    <div class="mt-2 space-y-3">
+                                        ${mod.checklists.map((item, i) => `
+                                            <label class="flex items-center gap-3 font-bold text-navy cursor-pointer bg-accent p-3 rounded border border-navy-light">
+                                                <input type="checkbox" onchange="checkChecklist(${mod.id})" class="chk-${mod.id} w-5 h-5 cursor-pointer accent-navy" ${mod.currentStep > 3 ? 'checked disabled' : ''}>
+                                                ${item}
+                                            </label>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Step 4: Jurnal Refleksi -->
+                            <div class="relative z-10 flex gap-6 bg-white ${mod.currentStep < 4 ? 'opacity-40 pointer-events-none' : ''}">
+                                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold border-2 ${mod.currentStep >= 4 ? 'bg-navy border-navy text-white' : 'bg-white border-navy text-navy'}">4</div>
+                                <div class="flex-1">
+                                    <h4 class="text-lg font-bold text-navy border-b-2 border-accent pb-1 inline-block mb-2">Jurnal Refleksi (+200 XP)</h4>
+                                    <p class="font-medium text-navy-light mb-2">Catat Pemahaman Anda Atau Rencana Penerapan Konsep Ini Di Tempat Kerja.</p>
+                                    <textarea id="journal-${mod.id}" rows="3" class="w-full border-2 border-navy rounded p-3 font-medium text-navy focus:outline-none focus:border-gold mb-3" ${mod.completed ? 'disabled placeholder="Jurnal Tersimpan."' : 'placeholder="Ketik Refleksi Anda Di Sini..."'}></textarea>
+                                    ${!mod.completed ? `<button onclick="submitJournal(${mod.id})" class="bg-navy text-white font-bold py-3 px-8 rounded hover:bg-navy-light transition shadow-lg">Simpan Jurnal & Selesaikan Modul</button>` : `<span class="inline-block font-bold text-green-700 bg-green-100 px-4 py-2 rounded">Modul Telah Diselesaikan</span>`}
+                                </div>
+                            </div>
+                            
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += modHTML;
+            });
+        }
+
+        function toggleModule(id) {
+            const content = document.getElementById(`mod-content-${id}`);
+            content.classList.toggle('hidden');
+        }
+
+        function getMod(id) {
+            return state.modules.find(m => m.id === id);
+        }
+
+        function submitQuiz(modId) {
+            let mod = getMod(modId);
+            let selected = document.querySelector(`input[name="q-${modId}"]:checked`);
+            if(!selected) {
+                showToast("Silakan Pilih Jawaban Terlebih Dahulu.");
+                return;
+            }
+            if(parseInt(selected.value) === mod.quiz.answer) {
+                mod.currentStep = 2;
+                addXP(50);
+                renderModules();
+                document.getElementById(`mod-content-${modId}`).classList.remove('hidden');
+            } else {
+                showToast("Jawaban Kurang Tepat, Silakan Coba Lagi.");
+            }
+        }
+
+        function submitCase(modId, choiceIndex) {
+            let mod = getMod(modId);
+            if(choiceIndex === mod.case.answer) {
+                mod.currentStep = 3;
+                addXP(100);
+                showToast("Analisis Kasus Tepat! Feedback: Pendekatan Ini Sangat Profesional.");
+                renderModules();
+                document.getElementById(`mod-content-${modId}`).classList.remove('hidden');
+            } else {
+                showToast("Keputusan Kurang Efektif. Pertimbangkan Pendekatan Yang Lebih Membangun.");
+            }
+        }
+
+        function checkChecklist(modId) {
+            let mod = getMod(modId);
+            let checkboxes = document.querySelectorAll(`.chk-${modId}`);
+            let allChecked = Array.from(checkboxes).every(c => c.checked);
+            if(allChecked && mod.currentStep === 3) {
+                mod.currentStep = 4;
+                showToast("Checklist Lengkap! Silakan Isi Jurnal Refleksi.");
+                renderModules();
+                document.getElementById(`mod-content-${modId}`).classList.remove('hidden');
+            }
+        }
+
+        function submitJournal(modId) {
+            let mod = getMod(modId);
+            let text = document.getElementById(`journal-${modId}`).value;
+            if(text.trim().length < 10) {
+                showToast("Harap Isi Jurnal Minimal 1 Kalimat Yang Bermakna.");
+                return;
+            }
+            mod.completed = true;
+            addXP(200);
+            state.modulesCompleted++;
+            checkMission(2); // Complete module mission
+            updateProgress();
+            
+            // Add to bookmark visually
+            const bmk = document.getElementById('bookmark-list');
+            bmk.innerHTML += `
+                <li class="flex items-center gap-2 fade-in">
+                    <span class="w-2 h-2 bg-gold rounded-full"></span> Modul ${mod.title} - Refleksi Tersimpan.
+                </li>
+            `;
+            
+            renderModules();
+            document.getElementById(`mod-content-${modId}`).classList.remove('hidden');
+            showToast(`Modul ${mod.title} Selesai!`);
+        }
+
+        // --- CERTIFICATE ---
+        function showCertificate() {
+            let userName = document.getElementById('user-name').innerText;
+            let userTitle = document.getElementById('user-title').value;
+            document.getElementById('cert-name').innerText = `${userTitle} ${userName}`;
+            document.getElementById('cert-xp').innerText = state.xp;
+            document.getElementById('cert-modal').classList.remove('hidden');
+            document.getElementById('cert-modal').classList.add('flex');
+        }
+
+        function closeCertificate() {
+            document.getElementById('cert-modal').classList.add('hidden');
+            document.getElementById('cert-modal').classList.remove('flex');
+        }
+
+    </script>
+</body>
+</html>
